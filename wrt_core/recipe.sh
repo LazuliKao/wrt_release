@@ -290,6 +290,7 @@ recipe_match_json_tags() {
     local has_items=0
     local has_positive=0
     local matched_positive=0
+    local matched_negative=0
 
     while IFS= read -r wanted; do
         [ -n "$wanted" ] || continue
@@ -299,7 +300,7 @@ recipe_match_json_tags() {
                 local neg_wanted="${wanted#!}"
                 while IFS= read -r tag; do
                     if [ "$neg_wanted" = "$tag" ]; then
-                        return 2
+                        matched_negative=1
                     fi
                 done < <(recipe_split_csv "$RECIPE_TARGET_TAGS")
                 ;;
@@ -314,6 +315,7 @@ recipe_match_json_tags() {
         esac
     done < <(recipe_json_lines "$file" "$expr")
 
+    [ "$matched_negative" -eq 0 ] || return 2
     if [ "$has_items" -eq 0 ]; then
         return 0
     fi
@@ -389,7 +391,6 @@ recipe_scan_initial_plan() {
             while IFS= read -r disabled_name; do
                 if [ "$current" = "$disabled_name" ]; then
                     keep=0
-                    break
                 fi
             done < <(recipe_split_csv "$disabled")
             if [ "$keep" -eq 1 ]; then
@@ -778,6 +779,7 @@ recipe_compute_target_enabled() {
     local current
     local recipe_set
     local set_file
+    local matched=0
 
     recipe_set=$(recipe_target_ini_get "$RECIPE_TARGET_INI" RECIPE_SET)
     set_file=""
@@ -788,9 +790,10 @@ recipe_compute_target_enabled() {
     while IFS= read -r current; do
         [ -n "$current" ] || continue
         if [ "$current" = "$name" ]; then
-            return 1
+            matched=1
         fi
     done < <(recipe_collect_csv_set "$RECIPE_TARGET_INI" DISABLE_RECIPES)
+    [ "$matched" -eq 0 ] || return 1
 
     if [ -n "$set_file" ]; then
         while IFS= read -r current; do
@@ -804,16 +807,18 @@ recipe_compute_target_enabled() {
     while IFS= read -r current; do
         [ -n "$current" ] || continue
         if [ "$current" = "$name" ]; then
-            return 0
+            matched=1
         fi
     done < <(recipe_collect_csv_set "$RECIPE_TARGET_INI" RECIPES)
+    [ "$matched" -eq 0 ] || return 0
 
     while IFS= read -r current; do
         [ -n "$current" ] || continue
         if [ "$current" = "$name" ]; then
-            return 0
+            matched=1
         fi
     done < <(recipe_collect_csv_set "$RECIPE_TARGET_INI" ADD_RECIPES)
+    [ "$matched" -eq 0 ] || return 0
 
     if [ -n "$set_file" ]; then
         while IFS= read -r current; do
@@ -942,12 +947,15 @@ recipe_init() {
     RECIPE_TARGET_TAGS=$(recipe_target_ini_get "$RECIPE_TARGET_INI" TARGET_TAGS)
     local fragments=$(recipe_target_ini_get "$RECIPE_TARGET_INI" CONFIG_FRAGMENTS)
     local fragment
+    local has_nss=0
     while IFS= read -r fragment; do
         if [ "$fragment" = "nss" ]; then
-            RECIPE_TARGET_TAGS="${RECIPE_TARGET_TAGS:+${RECIPE_TARGET_TAGS},}nss"
-            break
+            has_nss=1
         fi
     done < <(recipe_split_csv "$fragments")
+    if [ "$has_nss" -eq 1 ]; then
+        RECIPE_TARGET_TAGS="${RECIPE_TARGET_TAGS:+${RECIPE_TARGET_TAGS},}nss"
+    fi
     recipe_build_plan
 }
 
