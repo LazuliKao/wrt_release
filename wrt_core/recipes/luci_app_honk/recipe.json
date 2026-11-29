@@ -1,7 +1,7 @@
 {
   "$schema": "../recipe.schema.json",
   "name": "luci_app_honk",
-  "description": "导入 QiuSimons 的 honk eBPF 透明代理与 luci-app-honk 控制面板",
+  "description": "导入 QiuSimons 的 honk eBPF 透明代理与 luci-app-daeuniverse 控制面板",
   "enabled": false,
   "phase": "pre_defconfig",
   "depends": [],
@@ -40,7 +40,7 @@
       },
       {
         "source": "luci-app-honk",
-        "path": "luci-app-honk"
+        "path": "luci-app-daeuniverse"
       },
       {
         "source": "vmlinux-btf",

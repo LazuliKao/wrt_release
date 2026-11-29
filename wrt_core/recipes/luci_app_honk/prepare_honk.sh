@@ -10,7 +10,7 @@ die() {
     exit 1
 }
 
-for command in awk curl file git mktemp sha256sum tar; do
+for command in awk curl file git jq mktemp sha256sum tar; do
     command -v "$command" >/dev/null 2>&1 || die "required command not found: $command"
 done
 
@@ -25,16 +25,31 @@ TOOLCHAIN_ROOT="$BUILD_DIR/staging_dir/host/honk-toolchain"
 TOOL_BIN="$TOOLCHAIN_ROOT/bin"
 mkdir -p "$TOOL_BIN"
 
-# Resolve versions from the exact Honk source revision pinned in its package Makefile.
+# Resolve the Honk source and linker versions from the imported package.
 eval "$(bash "$TOOLCHAIN_HELPER" "$MAKEFILE")"
 printf 'luci_app_honk: Honk %s requires Zig %s and bpf-linker %s\n' \
     "$HONK_SRC_VERSION" "$ZIG_VERSION" "$BPF_LINKER_VERSION"
 
-if [ ! -x "$TOOL_BIN/zig" ] || [ "$("$TOOL_BIN/zig" version 2>/dev/null || true)" != "$ZIG_VERSION" ]; then
-    ZIG_ARCHIVE="$TOOLCHAIN_ROOT/zig-${ZIG_VERSION}-x86_64-linux.tar.xz"
-    ZIG_URL="https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz"
-    curl -fsSL --retry 3 "$ZIG_URL" -o "$ZIG_ARCHIVE" || die "failed to download Zig $ZIG_VERSION"
-    ZIG_DIR="$TOOLCHAIN_ROOT/zig-${ZIG_VERSION}"
+# Upstream's setup-zig interprets latest as the latest full release. Resolve it
+# through Zig's index, which also supplies the correct archive name and checksum.
+ZIG_INDEX=$(curl -fsSL --retry 3 https://ziglang.org/download/index.json) || die "failed to download Zig release index"
+if [ "$ZIG_VERSION" = latest ]; then
+    ZIG_RESOLVED_VERSION=$(printf '%s\n' "$ZIG_INDEX" | jq -er '[keys[] | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$")) | {version: ., parts: (split(".") | map(tonumber))}] | sort_by(.parts) | last | .version') \
+        || die "failed to resolve latest Zig release"
+else
+    ZIG_RESOLVED_VERSION="$ZIG_VERSION"
+fi
+ZIG_URL=$(printf '%s\n' "$ZIG_INDEX" | jq -er --arg version "$ZIG_RESOLVED_VERSION" '.[$version]["x86_64-linux"].tarball | strings | select(length > 0)') \
+    || die "Zig $ZIG_RESOLVED_VERSION has no x86_64-linux archive"
+ZIG_SHA256=$(printf '%s\n' "$ZIG_INDEX" | jq -er --arg version "$ZIG_RESOLVED_VERSION" '.[$version]["x86_64-linux"].shasum | strings | select(test("^[0-9a-f]{64}$"))') \
+    || die "Zig $ZIG_RESOLVED_VERSION has no valid checksum"
+echo "luci_app_honk: resolved Zig $ZIG_VERSION to $ZIG_RESOLVED_VERSION"
+
+if [ ! -x "$TOOL_BIN/zig" ] || [ "$("$TOOL_BIN/zig" version 2>/dev/null || true)" != "$ZIG_RESOLVED_VERSION" ]; then
+    ZIG_ARCHIVE="$TOOLCHAIN_ROOT/zig-${ZIG_RESOLVED_VERSION}-x86_64-linux.tar.xz"
+    curl -fsSL --retry 3 "$ZIG_URL" -o "$ZIG_ARCHIVE" || die "failed to download Zig $ZIG_RESOLVED_VERSION"
+    echo "$ZIG_SHA256  $ZIG_ARCHIVE" | sha256sum -c - || die "Zig checksum verification failed"
+    ZIG_DIR="$TOOLCHAIN_ROOT/zig-${ZIG_RESOLVED_VERSION}"
     rm -rf "$ZIG_DIR"
     mkdir -p "$ZIG_DIR"
     tar -xJf "$ZIG_ARCHIVE" -C "$ZIG_DIR" --strip-components=1
@@ -124,4 +139,4 @@ if ! grep -Fq 'CMAKE="$(STAGING_DIR_HOST)/honk-toolchain/bin/cmake"' "$MAKEFILE"
     fi
 fi
 
-echo "luci_app_honk: prepared pinned Honk toolchain; core will build with OpenWrt ARCH"
+echo "luci_app_honk: prepared Honk toolchain; core will build with OpenWrt ARCH"
