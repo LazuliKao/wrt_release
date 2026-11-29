@@ -53,6 +53,7 @@ on:
           - lk_an7581_ponwrt_mini
           - lk_h3c_hm2004_du
           - lk_fiberhome_an4475_g2
+          - lk_h3c_hl202_du_c
       ophub_boards:
         description: 'Ophub board, platform, or underscore-separated boards'
         required: false

@@ -625,7 +625,11 @@ mkdir -p "$FIRMWARE_DIR"
 find "$TARGET_DIR" -type f \( -name "*.bin" -o -name "*.manifest" -o -name "*.img.gz" -o -name "*.itb" -o -name "*.fip" -o -name "*.ubi" -o -name "*rootfs.tar.gz" -o -name "*.vmdk*" -o -name "*.vhdx*" -o -name "*.qcow2*" \) -exec cp -f {} "$FIRMWARE_DIR/" \;
 \rm -f "$FIRMWARE_DIR/Packages.manifest" 2>/dev/null
 \rm -f "$FIRMWARE_DIR"/mt798*-ram-*.bin 2>/dev/null
-\rm -f "$FIRMWARE_DIR"/*-initramfs-kernel.bin 2>/dev/null
+# 设备 ini 可设 KEEP_INITRAMFS=1 保留 initramfs 内存启动镜像（如 RAM 引导调试用的设备）。
+KEEP_INITRAMFS=$(read_ini_by_key "KEEP_INITRAMFS")
+if [[ "$KEEP_INITRAMFS" != "1" ]]; then
+    \rm -f "$FIRMWARE_DIR"/*-initramfs-kernel.bin 2>/dev/null
+fi
 \rm -f "$FIRMWARE_DIR"/*-preloader.bin 2>/dev/null
 \rm -f "$FIRMWARE_DIR"/*-bl31-uboot.fip 2>/dev/null
 \rm -f "$FIRMWARE_DIR"/*-gpt.bin 2>/dev/null
