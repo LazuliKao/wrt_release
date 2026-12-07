@@ -27,7 +27,7 @@
     "importPackagesRegistry": {
       "openwrt-fttr": {
         "gitUrl": "https://github.com/LazuliKao/openwrt-fttr.git",
-        "branch": "main"
+        "branch": "feat/hl-202-openwrt-fttr-agent"
       },
       "luci-app-fttr": {
         "gitUrl": "https://github.com/LazuliKao/luci-app-fttr.git",

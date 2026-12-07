@@ -1,0 +1,47 @@
+{
+  "$schema": "../recipe.schema.json",
+  "name": "fttr_omci_agent",
+  "description": "为 H3C HL202 启用 FTTR OMCI mailbox agent",
+  "enabled": false,
+  "phase": "pre_defconfig",
+  "depends": [],
+  "conflicts": [],
+  "tags": [
+    "h3c",
+    "hl202",
+    "fttr",
+    "airoha"
+  ],
+  "when": {
+    "targets": [
+      "lk_h3c_hl202_du_c"
+    ],
+    "repo": [],
+    "branch": [],
+    "tags": []
+  },
+  "actions": {
+    "addFeeds": [],
+    "removeFeeds": [],
+    "importPackagesRegistry": {
+      "openwrt-fttr": {
+        "gitUrl": "https://github.com/LazuliKao/openwrt-fttr.git",
+        "branch": "feat/hl-202-openwrt-fttr-agent"
+      }
+    },
+    "importPackages": [
+      {
+        "source": "openwrt-fttr",
+        "path": "fttr-omci-agent",
+        "packageName": "fttr-omci-agent"
+      }
+    ],
+    "removePackageDirs": [],
+    "patches": [],
+    "files": [],
+    "configs": [
+      "configs/fttr_omci_agent.config"
+    ],
+    "script": null
+  }
+}
