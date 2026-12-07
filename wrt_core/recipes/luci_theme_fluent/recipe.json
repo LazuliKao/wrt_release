@@ -23,14 +23,14 @@
     "importPackagesRegistry": {
       "luci-theme-fluent": {
         "gitUrl": "https://github.com/LazuliKao/luci-theme-fluent.git",
-        "branch": "main",
-        "sparseRoot": null
+        "branch": "package",
+        "depth": 1
       }
     },
     "importPackages": [
       {
         "source": "luci-theme-fluent",
-        "path": "package/luci-theme-fluent",
+        "path": "luci-theme-fluent",
         "packageName": "luci-theme-fluent"
       }
     ],

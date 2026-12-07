@@ -24,7 +24,7 @@
     "removeFeeds": [],
     "importPackagesRegistry": {
       "luci-app-airoha-npu": {
-        "gitUrl": "https://github.com/rchen14b/luci-app-airoha-npu.git",
+        "gitUrl": "https://github.com/Enceka/luci-app-airoha-npu.git",
         "branch": "main",
         "depth": 1
       },
