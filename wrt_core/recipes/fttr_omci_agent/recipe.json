@@ -26,7 +26,8 @@
     "importPackagesRegistry": {
       "openwrt-fttr": {
         "gitUrl": "https://github.com/LazuliKao/openwrt-fttr.git",
-        "branch": "feat/hl-202-openwrt-fttr-agent"
+        "branch": "main",
+        "depth": 1
       }
     },
     "importPackages": [
