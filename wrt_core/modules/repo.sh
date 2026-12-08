@@ -35,11 +35,27 @@ clean_up() {
 }
 
 
+fetch_branch_ref() {
+    # 多个 target 共用 BUILD_DIR 时，仓库可能停在别的分支，只取目标分支引用即可。
+    if git show-ref --verify --quiet "refs/tags/$REPO_BRANCH"; then
+        return 0
+    fi
+    echo "正在从 origin 获取 $REPO_BRANCH"
+    # 浅克隆仓库补全历史会拖慢数倍，只在已是浅仓库时限制深度。
+    if git rev-parse --is-shallow-repository | grep -q true; then
+        git_retry fetch --quiet --depth 1 origin "+refs/heads/$REPO_BRANCH:refs/remotes/origin/$REPO_BRANCH" || return 1
+    else
+        git_retry fetch --quiet origin "+refs/heads/$REPO_BRANCH:refs/remotes/origin/$REPO_BRANCH" || return 1
+    fi
+}
+
 reset_feeds_conf() {
     # 所有源码修正都基于远端分支或指定提交的干净状态。
+    # 只 fetch 目标分支再 reset：共用目录里当前分支的上游常是别的 target 分支，
+    # 追加 git pull 既会拉错内容，也会触发整仓历史传输而中断。
+    fetch_branch_ref || return 1
     if git show-ref --verify --quiet "refs/remotes/origin/$REPO_BRANCH"; then
         git_retry reset --hard "origin/$REPO_BRANCH"
-        git_retry pull
     elif git show-ref --verify --quiet "refs/tags/$REPO_BRANCH"; then
         git_retry reset --hard "refs/tags/$REPO_BRANCH"
     else
