@@ -1,0 +1,49 @@
+{
+  "$schema": "../recipe.schema.json",
+  "name": "luci_app_zte_mesh",
+  "description": "导入 ZTE Mesh 运行环境与 LuCI 管理界面",
+  "enabled": false,
+  "phase": "pre_defconfig",
+  "depends": [],
+  "conflicts": [],
+  "tags": ["network", "mesh", "luci"],
+  "when": {
+    "targets": [],
+    "repo": [],
+    "branch": [],
+    "tags": []
+  },
+  "actions": {
+    "addFeeds": [],
+    "removeFeeds": [],
+    "importPackagesRegistry": {
+      "zte-mesh": {
+        "gitUrl": "https://github.com/cnleen9/luci-app-zte-mesh.git",
+        "commit": "ebadf7f18dd547522ea7a3e53010f261a8730e26"
+      }
+    },
+    "importPackages": [
+      {
+        "source": "zte-mesh",
+        "path": "tools/build",
+        "packageName": "zte-mesh-build-tools"
+      },
+      {
+        "source": "zte-mesh",
+        "path": "openwrt/zte-mesh",
+        "packageName": "zte-mesh",
+        "script": "prepare.sh"
+      },
+      {
+        "source": "zte-mesh",
+        "path": "openwrt/luci-app-zte-mesh",
+        "packageName": "luci-app-zte-mesh"
+      }
+    ],
+    "removePackageDirs": [],
+    "patches": [],
+    "files": [],
+    "configs": ["configs/luci_app_zte_mesh.config"],
+    "script": "kernel_config.sh"
+  }
+}
