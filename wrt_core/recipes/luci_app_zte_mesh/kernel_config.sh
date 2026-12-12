@@ -28,11 +28,29 @@ import sys
 
 path = pathlib.Path(sys.argv[1])
 lines = path.read_text().splitlines()
-symbols = {"CONFIG_COMPAT", "CONFIG_SYSVIPC"}
+
+# Enabling CONFIG_COMPAT exposes further Kconfig symbols without defaults.
+# syncconfig prompts for such NEW symbols and aborts non-interactive builds,
+# so give every one of them an explicit value in the config fragment.
+values = {
+    "CONFIG_COMPAT": "y",
+    "CONFIG_SYSVIPC": "y",
+    "CONFIG_KUSER_HELPERS": "y",
+    "CONFIG_COMPAT_ALIGNMENT_FIXUPS": "y",
+    "CONFIG_ARMV8_DEPRECATED": "n",
+    "CONFIG_NETFILTER_XTABLES_COMPAT": "y",
+    "CONFIG_ARCH_MMAP_RND_COMPAT_BITS": "11",
+}
+
+def render(symbol, value):
+    if value == "n":
+        return f"# {symbol} is not set"
+    return f"{symbol}={value}"
+
 lines = [line for line in lines if not any(
     re.match(rf"^(?:{symbol}=|# {symbol} is not set$)", line)
-    for symbol in symbols
+    for symbol in values
 )]
-lines.extend(f"{symbol}=y" for symbol in sorted(symbols))
+lines.extend(render(symbol, value) for symbol, value in sorted(values.items()))
 path.write_text("\n".join(lines) + "\n")
 PY
