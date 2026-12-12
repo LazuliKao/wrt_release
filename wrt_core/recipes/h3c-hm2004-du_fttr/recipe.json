@@ -32,7 +32,13 @@
       },
       "luci-app-fttr": {
         "gitUrl": "https://github.com/LazuliKao/luci-app-fttr.git",
-        "branch": "package"
+        "branch": "package",
+        "depth": 1
+      },
+      "qwe-qaq-luci-app": {
+        "gitUrl": "https://github.com/qwe-qaq/luci-app.git",
+        "branch": "main",
+        "depth": 1
       }
     },
     "importPackages": [
@@ -55,6 +61,11 @@
         "source": "luci-app-fttr",
         "path": ".",
         "packageName": "luci-app-fttr"
+      },
+      {
+        "source": "qwe-qaq-luci-app",
+        "path": "luci-app-fttr-bootsel",
+        "packageName": "luci-app-fttr-bootsel"
       }
     ],
     "removePackageDirs": [],

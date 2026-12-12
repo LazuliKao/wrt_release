@@ -59,6 +59,11 @@
         "source": "luci-app-fttr",
         "path": ".",
         "packageName": "luci-app-fttr"
+      },
+      {
+        "source": "qwe-qaq-luci-app",
+        "path": "luci-app-fttr-bootsel",
+        "packageName": "luci-app-fttr-bootsel"
       }
     ],
     "removePackageDirs": [
