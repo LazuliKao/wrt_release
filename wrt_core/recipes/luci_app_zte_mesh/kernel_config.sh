@@ -34,6 +34,8 @@ lines = path.read_text().splitlines()
 # so give every one of them an explicit value in the config fragment.
 values = {
     "CONFIG_COMPAT": "y",
+    # The vendor ARM32 glibc uses the time32 futex syscall even for FUTEX_WAKE.
+    "CONFIG_COMPAT_32BIT_TIME": "y",
     "CONFIG_SYSVIPC": "y",
     "CONFIG_KUSER_HELPERS": "y",
     "CONFIG_COMPAT_ALIGNMENT_FIXUPS": "y",
