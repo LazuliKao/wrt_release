@@ -6,22 +6,18 @@
     "default_theme_fluent",
     "luci_theme_fluent",
     "opkg_distfeeds",
-    "awg",
     "zram",
     "core_enhancements",
     "network_kmods",
     "net_optimize",
     "starship_mini",
-    "qosmate",
     "tailscale_awg",
     "upx",
     "wan_bonding",
-    "mwan3",
     "luci-app-upnp",
     "disable_lucky",
     "disable_easytier",
     "disable_smartdns",
-    "disable_netwiz",
     "disable_passwall",
     "disable_oaf",
     "disable_ddns_go",
@@ -35,7 +31,5 @@
     "openssh_sftp_server",
     "luci_app_honk"
   ],
-  "disable_recipes": [
-    "default_theme_argon"
-  ]
+  "disable_recipes": []
 }

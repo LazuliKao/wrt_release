@@ -8,7 +8,6 @@
     "luci_theme_fluent"
   ],
   "conflicts": [
-    "default_theme_argon",
     "default_theme_vantage"
   ],
   "tags": [

@@ -15,14 +15,11 @@
     "disable_lucky",
     "disable_easytier",
     "disable_smartdns",
-    "disable_netwiz",
     "disable_passwall",
     "disable_oaf",
     "disable_ddns_go",
     "disable_adguardhome",
     "disable_openclash"
   ],
-  "disable_recipes": [
-    "default_theme_argon"
-  ]
+  "disable_recipes": []
 }
