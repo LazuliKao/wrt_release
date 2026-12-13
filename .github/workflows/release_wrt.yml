@@ -116,9 +116,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Detect private source token availability
+        id: private-token-available
+        env:
+          APP_ID: ${{ secrets.PRIVATE_SOURCE_APP_ID }}
+          APP_KEY: ${{ secrets.PRIVATE_SOURCE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -n "$APP_ID" ] && [ -n "$APP_KEY" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Private source secrets not configured; source repos are public, skipping private token."
+          fi
+
       - name: Create private source token
         id: private-source-token
-        if: ${{ inputs.model == 'lk_h3c_hm2004_du' }}
+        if: ${{ inputs.model == 'lk_h3c_hm2004_du' && steps.private-token-available.outputs.available == 'true' }}
         uses: actions/create-github-app-token@v1
         with:
           app-id: ${{ secrets.PRIVATE_SOURCE_APP_ID }}
@@ -130,7 +143,7 @@ jobs:
             luci-app-fttr
 
       - name: Prepare private Git authentication
-        if: ${{ inputs.model == 'lk_h3c_hm2004_du' }}
+        if: ${{ inputs.model == 'lk_h3c_hm2004_du' && steps.private-token-available.outputs.available == 'true' }}
         run: |
           install -m 700 wrt_core/git_askpass.sh "$RUNNER_TEMP/git-askpass"
           echo "GIT_ASKPASS=$RUNNER_TEMP/git-askpass" >> "$GITHUB_ENV"
