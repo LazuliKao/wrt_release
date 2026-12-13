@@ -21,6 +21,7 @@
     "disable_lucky",
     "disable_easytier",
     "disable_smartdns",
+    "disable_netwiz",
     "disable_passwall",
     "disable_oaf",
     "disable_ddns_go",

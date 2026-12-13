@@ -23,6 +23,7 @@
     "disable_lucky",
     "disable_easytier",
     "disable_smartdns",
+    "disable_netwiz",
     "portweaver_lite"
   ],
   "disable_recipes": [
