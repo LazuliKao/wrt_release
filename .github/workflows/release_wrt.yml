@@ -66,6 +66,11 @@ on:
         required: false
         description: Ophub board, platform, or underscore-separated boards
         default: bdy-g98
+      checkout_ref:
+        type: string
+        required: false
+        description: Optional git ref/SHA to build from (used by scheduled sync+build)
+        default: ""
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -115,6 +120,8 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.checkout_ref || github.ref }}
 
       - name: Detect private source token availability
         id: private-token-available
@@ -401,8 +408,26 @@ jobs:
             done
           fi
 
-  rclone-upload:
+  rclone-check:
     needs: build
+    runs-on: ubuntu-24.04
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - id: check
+        env:
+          RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          if [ -n "$RCLONE_CONFIG" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "RCLONE_CONFIG secret not set; skipping OneDrive upload."
+          fi
+
+  rclone-upload:
+    needs: [build, rclone-check]
+    if: ${{ needs.rclone-check.outputs.configured == 'true' }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
