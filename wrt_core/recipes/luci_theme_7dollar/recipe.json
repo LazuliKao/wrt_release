@@ -35,7 +35,17 @@
       }
     ],
     "removePackageDirs": [],
-    "patches": [],
+    "patches": [
+      {
+        "source": "patches/001-inline-model-helper.patch",
+        "target": "custom_feed/luci-theme-7dollar",
+        "strip": 1,
+        "forward": true,
+        "backup": false,
+        "rejectFile": false,
+        "fuzz": 0
+      }
+    ],
     "files": [],
     "configs": [
       "configs/luci_theme_7dollar.config"
