@@ -369,18 +369,17 @@ update_package() {
         fi
         sed -i 's/^PKG_HASH:=.*/PKG_HASH:='$PKG_HASH'/g' "$mk_path"
 
-        # 若上游版本包含连字符修订后缀 (如 1.102.5-r1)，直接用于 apk mkpkg 会生成非法版本号 (如 -r1-r1)。
-        # 在 Package 规则中主动归一化 VERSION (替换 -r 为 _p)，同时不破坏标准纯版本号 (如 1.102.4)。
-        if [[ "$PKG_VER" =~ -r[0-9]+ ]]; then
-            local NORM_PKG_VER
-            NORM_PKG_VER=$(echo "$PKG_VER" | sed -E 's/-r([0-9]+)/_p\1/g')
+        # 若上游版本包含连字符后缀 (如 1.102.5-r1、1.106.6-fix.1)，直接用于 apk mkpkg 会生成非法版本号
+        # (version 段内不允许 '-'，它只用于分隔 release)。在 Package 规则中归一化 VERSION：
+        # -rN 按 OpenWrt 约定转为 _pN，其余 '-' 转为 '_'；纯版本号 (如 1.102.4) 不受影响。
+        if [[ "$PKG_VER" == *-* ]]; then
             if grep -q "define Package/" "$mk_path"; then
                 if grep -q "^[[:space:]]*VERSION:=" "$mk_path"; then
-                    sed -i "s/^[[:space:]]*VERSION:=.*/  VERSION:=\$(subst -r,_p,\$(PKG_VERSION))-r\$(PKG_RELEASE)/" "$mk_path"
+                    sed -i "s/^[[:space:]]*VERSION:=.*/  VERSION:=\$(subst -,_,\$(subst -r,_p,\$(PKG_VERSION)))-r\$(PKG_RELEASE)/" "$mk_path"
                 elif grep -q "^[[:space:]]*define Package/$1[[:space:]]*$" "$mk_path"; then
-                    sed -i "/^[[:space:]]*define Package\/$1[[:space:]]*$/a\  VERSION:=\$(subst -r,_p,\$(PKG_VERSION))-r\$(PKG_RELEASE)" "$mk_path"
+                    sed -i "/^[[:space:]]*define Package\/$1[[:space:]]*$/a\  VERSION:=\$(subst -,_,\$(subst -r,_p,\$(PKG_VERSION)))-r\$(PKG_RELEASE)" "$mk_path"
                 elif grep -q '^[[:space:]]*define Package/\$(PKG_NAME)[[:space:]]*$' "$mk_path"; then
-                    sed -i '/^[[:space:]]*define Package\/\$(PKG_NAME)[[:space:]]*$/a\  VERSION:=\$(subst -r,_p,\$(PKG_VERSION))-r\$(PKG_RELEASE)' "$mk_path"
+                    sed -i '/^[[:space:]]*define Package\/\$(PKG_NAME)[[:space:]]*$/a\  VERSION:=\$(subst -,_,\$(subst -r,_p,\$(PKG_VERSION)))-r\$(PKG_RELEASE)' "$mk_path"
                 fi
             fi
         fi
