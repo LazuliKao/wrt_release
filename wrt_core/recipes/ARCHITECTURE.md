@@ -104,7 +104,7 @@ BUILD_DIR=immortalwrt
 BASE_CONFIG=deconfig/x64_immwrt.config
 CONFIG_FRAGMENTS=deconfig/compile_base.config,deconfig/proxy.config
 
-RECIPES=opkg_distfeeds,awg,tailscale_awg
+RECIPES=opkg_distfeeds,tailscale_awg
 DISABLE_RECIPES=
 TARGET_TAGS=x86_64,immortalwrt,master
 ```
@@ -220,9 +220,9 @@ TARGET_TAGS=x86_64,immortalwrt,master
 
 ```json
 "importPackagesRegistry": {
-  "awg-openwrt": {
-    "gitUrl": "https://github.com/Slava-Shchipunov/awg-openwrt.git",
-    "branch": "master",
+  "openwrt-honk": {
+    "gitUrl": "https://github.com/kenzok8/openwrt-honk.git",
+    "branch": "main",
     "sparseRoot": null
   }
 }
@@ -244,8 +244,8 @@ the GitHub API and clones its `tag_name`. It cannot be combined with `branch`,
 ```json
 "importPackages": [
   {
-    "source": "awg-openwrt",
-    "path": "kmod-amneziawg"
+    "source": "openwrt-honk",
+    "path": "honk"
   },
   {
     "source": "hiddify-core",
@@ -261,8 +261,8 @@ the GitHub API and clones its `tag_name`. It cannot be combined with `branch`,
 - `source` 必须能在当前 recipe 的 `importPackagesRegistry` 或全局 `import_registry.json` 中找到
 - `path` 表示仓库内要导入的目录路径，不是包名字段
 - **`packageName` 推导与注册逻辑**：
-  * **显式指定**：如果设置了 `packageName`，则提取其 `basename` 作为最终的注册包名（如 `"packageName": "luci-theme-argon"` $\rightarrow$ 包名即为 `luci-theme-argon`）。
-  * **隐式推导**：未配置 `packageName` 时，系统会自动提取 `path` 的最后一部分名称（`basename`）作为最终的注册包名（如 `"path": "kmod-amneziawg"` $\rightarrow$ 包名为 `kmod-amneziawg`；`"path": "package/tailscale"` $\rightarrow$ 包名为 `tailscale`）。
+  * **显式指定**：如果设置了 `packageName`，则提取其 `basename` 作为最终的注册包名（如 `"packageName": "luci-theme-7dollar"` $\rightarrow$ 包名即为 `luci-theme-7dollar`）。
+  * **隐式推导**：未配置 `packageName` 时，系统会自动提取 `path` 的最后一部分名称（`basename`）作为最终的注册包名（如 `"path": "honk"` $\rightarrow$ 包名为 `honk`；`"path": "package/tailscale"` $\rightarrow$ 包名为 `tailscale`）。
   * **强制限制**：若 `path` 为 `"."`（导入仓库根目录），默认推导出的包名为 `.` 导致校验失败。因此，当 `path` 设定为 `"."` 时，**必须显式提供 `packageName`**，否则 Recipe 前置校验阶段会直接报错退出。
 - **`script`（Hook 脚本）**：可选配置。在源码同步至 `custom_feed/<包名>` 后，执行 `feeds update/install` 之前运行该 bash 脚本。框架会向 Hook 脚本提供环境变量 `PACKAGE_DIR`（包解压/同步后的绝对路径）、`PACKAGE_NAME`、`RECIPE_DIR`、`BUILD_DIR`、`RECIPE_NAME`。
 - 导入的目标路径固定为 `custom_feed/<包名>`，且导入后会自动执行本地 `custom_feed` 的 update 和 install 动作
@@ -495,29 +495,26 @@ the GitHub API and clones its `tag_name`. It cannot be combined with `branch`,
 
 ## 当前已落地 recipe
 
-当前仓库中已有这些 recipe：
+当前仓库中已有这些 recipe（节选）：
 
 - `opkg_distfeeds`（同时修正内核 vermagic 和 OPKG/APK 软件源）
-- `awg`
 - `upx`
 - `tailscale_awg`
 - `ohmyzsh`
 - `luci_app_honk`
-- `luci_theme_argon`
-- `default_theme_argon`
+- `luci_theme_7dollar`
 - `luci_theme_fluent`
 - `default_theme_fluent`
 
-其中当前默认启用的是：
+其中当前主题相关默认启用的是：
 
-- `luci_theme_argon`
-- `default_theme_argon`
+- `luci_theme_7dollar`（备用主题包）
+- `default_theme_fluent`（默认主题仍为 Fluent）
 
 阅读现有 recipe 时，建议优先参考：
 
-- `awg`：最简单的第三方包导入 + config fragment
-- `luci_theme_argon`：仓库根目录导入 + 文件覆盖
-- `default_theme_argon`：依赖 + 冲突 + `apply.sh`
+- `luci_theme_7dollar`：仓库根目录导入 + config fragment
+- `luci_app_honk`：多 source 导入 + 删除旧目录 + config fragment
 - `tailscale_awg`：多 source、删除旧目录、打补丁、追加 config
 
 ---

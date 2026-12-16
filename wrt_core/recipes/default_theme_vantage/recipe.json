@@ -5,7 +5,7 @@
   "enabled": false,
   "phase": "post_feeds_update",
   "depends": ["luci_theme_vantage"],
-  "conflicts": ["default_theme_argon", "default_theme_fluent"],
+  "conflicts": ["default_theme_fluent"],
   "tags": ["theme", "luci", "vantage", "default"],
   "when": {"targets": [], "repo": [], "branch": [], "tags": []},
   "actions": {

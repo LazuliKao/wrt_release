@@ -6,7 +6,6 @@
     "default_theme_fluent",
     "luci_theme_fluent",
     "opkg_distfeeds",
-    "awg",
     "zram",
     "cli_enhancements",
     "core_enhancements",
@@ -30,7 +29,6 @@
     "passwall",
     "passwall2",
     "portweaver",
-    "qosmate",
     "banip",
     "fwknopd",
     "crowdsec",
@@ -40,7 +38,6 @@
     "upx",
     "vm_images",
     "wan_bonding",
-    "mwan3",
     "luci-app-upnp",
     "zapret2",
     "enable_istorex",
@@ -55,7 +52,5 @@
     "use_apk",
     "openssh_sftp_server"
   ],
-  "disable_recipes": [
-    "default_theme_argon"
-  ]
+  "disable_recipes": []
 }

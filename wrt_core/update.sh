@@ -122,14 +122,12 @@ stage_pre_install_source_fixes() {
     add_backup_info_to_sysupgrade
     update_mosdns_deconfig
     fix_quickstart
-    fix_netwiz_permissions
     update_oaf_deconfig
     add_timecontrol
     add_quickfile
     update_lucky
     fix_rust_compile_error
     update_smartdns
-    update_mwan3_fw4
     update_diskman
     update_dockerman
     set_nginx_default_config
@@ -160,8 +158,6 @@ stage_post_install_package_fixes() {
     fix_opkg_check
     fix_netfilter_kmod_clash
     fix_quectel_cm
-    install_pbr_cmcc
-    fix_pbr_ip_forward
     # apply_hash_fixes
 }
 
