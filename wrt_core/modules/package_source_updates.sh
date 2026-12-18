@@ -269,6 +269,22 @@ expand_mk_vars() {
     printf '%s' "$val"
 }
 
+normalize_apk_version() {
+    local ver="${1#v}"
+    ver=$(printf '%s' "$ver" | sed -E \
+        -e 's/-(alpha|beta|pre|rc|cvs|svn|git|hg|p)\.?([0-9]*)/_\1\2/g' \
+        -e 's/-fix\.([0-9]+)/_p\1/g' \
+        -e 's/-fix/_p/g')
+    if [[ "$ver" == *-* ]]; then
+        local core="${ver%%-*}"
+        local rest="${ver#*-}"
+        local num
+        num=$(printf '%s' "$rest" | sed -nE 's/.*[^0-9]([0-9]+)$/\1/p; t; s/^([0-9]+)$/\1/p')
+        ver="${core}_p${num:-0}"
+    fi
+    printf '%s' "$ver"
+}
+
 update_package() {
     # 根据上游版本信息刷新包版本与哈希。
     local dir=$(find "$BUILD_DIR/package" \( -type d -o -type l \) -name "$1")
@@ -369,17 +385,18 @@ update_package() {
         fi
         sed -i 's/^PKG_HASH:=.*/PKG_HASH:='$PKG_HASH'/g' "$mk_path"
 
-        # 若上游版本包含连字符后缀 (如 1.102.5-r1、1.106.6-fix.1)，直接用于 apk mkpkg 会生成非法版本号
-        # (version 段内不允许 '-'，它只用于分隔 release)。在 Package 规则中归一化 VERSION：
-        # -rN 按 OpenWrt 约定转为 _pN，其余 '-' 转为 '_'；纯版本号 (如 1.102.4) 不受影响。
-        if [[ "$PKG_VER" == *-* ]]; then
+        # 上游 tag 中的 '-' 及非标准后缀会导致 apk mkpkg 版本号非法，
+        # 在 Package 规则中将归一化后的版本写入 VERSION。
+        local APK_PKG_VER
+        APK_PKG_VER=$(normalize_apk_version "$PKG_VER")
+        if [[ "$APK_PKG_VER" != "$PKG_VER" ]]; then
             if grep -q "define Package/" "$mk_path"; then
                 if grep -q "^[[:space:]]*VERSION:=" "$mk_path"; then
-                    sed -i "s/^[[:space:]]*VERSION:=.*/  VERSION:=\$(subst -,_,\$(subst -r,_p,\$(PKG_VERSION)))-r\$(PKG_RELEASE)/" "$mk_path"
+                    sed -i "s/^[[:space:]]*VERSION:=.*/  VERSION:=${APK_PKG_VER}-r\$(PKG_RELEASE)/" "$mk_path"
                 elif grep -q "^[[:space:]]*define Package/$1[[:space:]]*$" "$mk_path"; then
-                    sed -i "/^[[:space:]]*define Package\/$1[[:space:]]*$/a\  VERSION:=\$(subst -,_,\$(subst -r,_p,\$(PKG_VERSION)))-r\$(PKG_RELEASE)" "$mk_path"
+                    sed -i "/^[[:space:]]*define Package\/$1[[:space:]]*$/a\  VERSION:=${APK_PKG_VER}-r\$(PKG_RELEASE)" "$mk_path"
                 elif grep -q '^[[:space:]]*define Package/\$(PKG_NAME)[[:space:]]*$' "$mk_path"; then
-                    sed -i '/^[[:space:]]*define Package\/\$(PKG_NAME)[[:space:]]*$/a\  VERSION:=\$(subst -,_,\$(subst -r,_p,\$(PKG_VERSION)))-r\$(PKG_RELEASE)' "$mk_path"
+                    sed -i "/^[[:space:]]*define Package\/\$(PKG_NAME)[[:space:]]*$/a\  VERSION:=${APK_PKG_VER}-r\$(PKG_RELEASE)" "$mk_path"
                 fi
             fi
         fi
