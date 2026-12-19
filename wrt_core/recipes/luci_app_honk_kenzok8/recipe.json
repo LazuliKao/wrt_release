@@ -1,0 +1,36 @@
+{
+  "$schema": "../recipe.schema.json",
+  "name": "luci_app_honk_kenzok8",
+  "description": "导入 kenzok8/openwrt-honk 的预编译 Honk 核心及 LuCI 管理面板",
+  "enabled": false,
+  "phase": "pre_defconfig",
+  "depends": [],
+  "conflicts": ["luci_app_honk"],
+  "tags": ["proxy", "luci", "honk"],
+  "when": {"targets": [], "repo": [], "branch": [], "tags": []},
+  "actions": {
+    "addFeeds": [],
+    "removeFeeds": [],
+    "importPackagesRegistry": {
+      "openwrt-honk": {
+        "gitUrl": "https://github.com/kenzok8/openwrt-honk.git",
+        "branch": "main",
+        "sparseRoot": null
+      }
+    },
+    "importPackages": [
+      {"source": "openwrt-honk", "path": "honk"},
+      {"source": "openwrt-honk", "path": "luci-app-honk"}
+    ],
+    "removePackageDirs": [
+      "feeds/packages/net/honk",
+      "feeds/luci/applications/luci-app-honk",
+      "package/feeds/packages/honk",
+      "package/feeds/luci/luci-app-honk"
+    ],
+    "patches": [],
+    "files": [],
+    "configs": ["configs/luci_app_honk_kenzok8.config"],
+    "script": null
+  }
+}

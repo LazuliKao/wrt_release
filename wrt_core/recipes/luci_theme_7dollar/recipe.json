@@ -1,0 +1,40 @@
+{
+  "$schema": "../recipe.schema.json",
+  "name": "luci_theme_7dollar",
+  "description": "导入可选的 7Dollar LuCI 主题，不修改默认主题",
+  "enabled": false,
+  "phase": "pre_defconfig",
+  "depends": [],
+  "conflicts": [],
+  "tags": ["theme", "luci", "7dollar"],
+  "when": {"targets": [], "repo": [], "branch": [], "tags": []},
+  "actions": {
+    "addFeeds": [],
+    "removeFeeds": [],
+    "importPackagesRegistry": {
+      "luci-theme-7dollar": {
+        "gitUrl": "https://github.com/itsmaiGe/luci-theme-7dollar.git",
+        "branch": "main",
+        "sparseRoot": null
+      }
+    },
+    "importPackages": [
+      {"source": "luci-theme-7dollar", "path": ".", "packageName": "luci-theme-7dollar"}
+    ],
+    "removePackageDirs": [],
+    "patches": [
+      {
+        "source": "patches/001-inline-model-helper.patch",
+        "target": "custom_feed/luci-theme-7dollar",
+        "strip": 1,
+        "forward": true,
+        "backup": false,
+        "rejectFile": false,
+        "fuzz": 0
+      }
+    ],
+    "files": [],
+    "configs": ["configs/luci_theme_7dollar.config"],
+    "script": null
+  }
+}

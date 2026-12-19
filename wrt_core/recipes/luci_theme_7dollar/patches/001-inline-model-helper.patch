@@ -1,0 +1,40 @@
+--- a/ucode/template/themes/7dollar/header.ut
++++ b/ucode/template/themes/7dollar/header.ut
+@@ -5,7 +5,16 @@
+ 
+ {%
+ 	import { getuid, getspnam } from 'luci.core';
+-	import { model as boardModel } from 'luci.7dollar';
++	/* Inline the helper because template precompilation cannot resolve the
++	 * theme's custom luci.7dollar module at build time. */
++	const boardModel = function(board) {
++		const m = board?.model;
++		if (m && !match(m, /default string|to be filled|o\.e\.m|system product name|not (specified|applicable)/i))
++			return m;
++		return trim(replace(replace(board?.system ?? '', /\((R|TM)\)|\bCPU\b|@.*$/g, ''), /\s+/g, ' '))
++			|| board?.release?.distribution || 'OpenWrt';
++	};
++
+ 
+ 	const boardinfo = ubus.call('system', 'board') ?? {};
+ 	const conf = uci.get_all('7dollar', 'main') ?? {};
+--- a/ucode/template/themes/7dollar/sysauth.ut
++++ b/ucode/template/themes/7dollar/sysauth.ut
+@@ -6,7 +6,16 @@
+ {% include('header', { blank_page: true }) %}
+ 
+ {%
+-	import { model } from 'luci.7dollar';
++	/* Inline the helper because template precompilation cannot resolve the
++	 * theme's custom luci.7dollar module at build time. */
++	const model = function(board) {
++		const m = board?.model;
++		if (m && !match(m, /default string|to be filled|o\.e\.m|system product name|not (specified|applicable)/i))
++			return m;
++		return trim(replace(replace(board?.system ?? '', /\((R|TM)\)|\bCPU\b|@.*$/g, ''), /\s+/g, ' '))
++			|| board?.release?.distribution || 'OpenWrt';
++	};
++
+ 
+ 	const board = ubus.call('system', 'board') ?? {};
+ 	const lang = dispatcher.lang ?? '';
