@@ -40,7 +40,14 @@ endef
 EOF
 }
 
-for name in adguardhome emmc airoha tcping; do
+# A target-specific feed may otherwise take precedence over custom_feed.
+make_package easytier "$BUILD_DIR/feeds/user/easytier"
+make_package luci-app-easytier "$BUILD_DIR/feeds/user/luci-app-easytier"
+printf 'src-link user %s\n' "$BUILD_DIR/feeds/user" >>"$BUILD_DIR/$FEEDS_CONF"
+(cd "$BUILD_DIR" && remove_unwanted_packages)
+[[ ! -e "$BUILD_DIR/feeds/user/easytier" && ! -e "$BUILD_DIR/feeds/user/luci-app-easytier" ]]
+
+for name in adguardhome emmc airoha tcping usteer; do
     git init -q -b main "$WORK/repos/$name"
     case "$name" in
         adguardhome)
@@ -50,6 +57,7 @@ for name in adguardhome emmc airoha tcping; do
             cp "$ROOT/tests/fixtures/tcping.Makefile" "$WORK/repos/tcping/tcping/Makefile" ;;
         emmc) make_package luci-app-emmc-health "$WORK/repos/$name" ;;
         airoha) make_package luci-app-airoha-npu "$WORK/repos/$name" ;;
+        usteer) make_package luci-app-usteer-plus "$WORK/repos/$name" ;;
     esac
     git -C "$WORK/repos/$name" add .
     git -C "$WORK/repos/$name" -c user.name=QA -c user.email=qa@example.invalid commit -qm snapshot
@@ -62,6 +70,7 @@ git_retry() {
             https://github.com/ZqinKing/luci-app-adguardhome.git) name=adguardhome ;;
             https://github.com/adminchenyu/eMMC-Health.git) name=emmc ;;
             https://github.com/rchen14b/luci-app-airoha-npu.git) name=airoha ;;
+            https://github.com/ZqinKing/luci-app-usteer-plus.git) name=usteer ;;
             https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git) name=tcping ;;
             https://*) echo "Unexpected network access: ${args[$i]}" >&2; return 1 ;;
             *) continue ;;
@@ -101,13 +110,15 @@ for package in luci-app-adguardhome; do
     [[ $version == *"~$hash" ]]
     echo "PASS: $package LuCI build version uses Git revision $version"
 done
-for package in \
-    luci-app-homeproxy luci-app-openclash nikki luci-app-nikki mihomo-meta \
+for package in luci-app-homeproxy luci-app-openclash nikki luci-app-nikki mihomo-meta \
     ddns-go luci-app-ddns-go luci-app-cloudflarespeedtest netdata luci-app-netdata \
-    msd_lite luci-app-msd_lite; do
+    luci-app-usteer-plus; do
+    [[ -e "custom_feed/$package/Makefile" ]]
+done
+for package in msd_lite luci-app-msd_lite; do
     [[ ! -e "custom_feed/$package" ]]
 done
-echo "PASS: custom_feed imports retained source snapshots and omits first-batch packages"
+echo "PASS: custom_feed imports fork and upstream packages and omits removed packages"
 
 # Load the real stage definition without executing the update entrypoint.
 source <(awk '/^stage_pre_install_source_fixes\(\) \{/,/^\}/' "${UPDATE_SCRIPT:-$BASE_PATH/update.sh}")

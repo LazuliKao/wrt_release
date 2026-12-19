@@ -19,6 +19,8 @@ fix_easytier_mk() {
 
 remove_unwanted_packages() {
     # 移除由 custom_feed 接管、冲突或含递归 Kconfig 的未用上游包。
+    # 部分目标的 user feed 也提供 EasyTier；保留它会抢占 custom_feed 的安装路径。
+    rm -rf ./feeds/user/easytier ./feeds/user/luci-app-easytier
     local luci_packages=(
         "luci-app-passwall" "luci-app-ddns-go" "luci-app-rclone" "luci-app-ssr-plus"
         "luci-app-vssr" "luci-app-honk" "luci-app-dae" "luci-app-alist" "luci-app-homeproxy"
