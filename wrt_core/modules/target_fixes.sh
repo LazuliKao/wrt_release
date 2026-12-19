@@ -1,52 +1,24 @@
 #!/usr/bin/env bash
-# target、kernel 与 base system 源码修正。
+# 目标平台与基础系统修正。
 
-fix_default_set() {
-    # 注入系统设置和目标平台通用补丁；主题相关行为由 recipe 接管。
-    install -Dm544 "$BASE_PATH/patches/991_custom_settings" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/991_custom_settings"
-    install -Dm544 "$BASE_PATH/patches/992_set-wifi-uci.sh" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/992_set-wifi-uci.sh"
-
-    if [ -f "$BUILD_DIR/package/emortal/autocore/files/tempinfo" ]; then
-        if [ -f "$BASE_PATH/patches/tempinfo" ]; then
-            \cp -f "$BASE_PATH/patches/tempinfo" "$BUILD_DIR/package/emortal/autocore/files/tempinfo"
+remove_tweaked_packages() {
+    local target_mk="$BUILD_DIR/include/target.mk"
+    if [ -f "$target_mk" ]; then
+        if grep -q "^DEFAULT_PACKAGES += \$(DEFAULT_PACKAGES.tweak)" "$target_mk"; then
+            sed -i 's/DEFAULT_PACKAGES += $(DEFAULT_PACKAGES.tweak)/# DEFAULT_PACKAGES += $(DEFAULT_PACKAGES.tweak)/g' "$target_mk"
         fi
     fi
 }
-
-
-fix_miniupnpd() {
-    local miniupnpd_dir="$BUILD_DIR/feeds/packages/net/miniupnpd"
-    local patch_file="999-chanage-default-leaseduration.patch"
-    local upstream_repo="https://github.com/immortalwrt/packages.git"
-    local upstream_branch="openwrt-25.12"
-
-    if [ -d "$miniupnpd_dir" ] && [ -f "$BASE_PATH/patches/$patch_file" ]; then
-        if ! sync_sparse_packages_to_feed_dir \
-            "$upstream_repo" \
-            "$upstream_branch" \
-            "$BUILD_DIR/feeds/packages" \
-            "immortalwrt/packages" \
-            "net/miniupnpd"; then
-            echo "错误：同步 miniupnpd 到 $upstream_branch 分支失败" >&2
-            return 1
-        fi
-
-        install -Dm644 "$BASE_PATH/patches/$patch_file" "$miniupnpd_dir/patches/$patch_file"
-    fi
-}
-
 
 change_dnsmasq2full() {
-    if ! grep -q "dnsmasq-full" $BUILD_DIR/include/target.mk; then
-        sed -i 's/dnsmasq/dnsmasq-full/g' ./include/target.mk
+    if ! grep -q "dnsmasq-full" "$BUILD_DIR/include/target.mk"; then
+        sed -i 's/dnsmasq/dnsmasq-full/g' "$BUILD_DIR/include/target.mk"
     fi
 }
-
 
 fix_mk_def_depends() {
     sed -i 's/libustream-mbedtls/libustream-openssl/g' $BUILD_DIR/include/target.mk 2>/dev/null
 }
-
 
 fix_kconfig_recursive_dependency() {
     local file="$BUILD_DIR/scripts/package-metadata.pl"
@@ -56,14 +28,12 @@ fix_kconfig_recursive_dependency() {
     fi
 }
 
-
 update_default_lan_addr() {
     local CFG_PATH="$BUILD_DIR/package/base-files/files/bin/config_generate"
     if [ -f $CFG_PATH ]; then
         sed -i 's/192\.168\.[0-9]*\.[0-9]*/'$LAN_ADDR'/g' $CFG_PATH
     fi
 }
-
 
 remove_something_nss_kmod() {
     local ipq_mk_path="$BUILD_DIR/target/linux/qualcommax/Makefile"
@@ -92,64 +62,32 @@ remove_something_nss_kmod() {
     fi
 }
 
-
-update_affinity_script() {
-    local affinity_script_dir="$BUILD_DIR/target/linux/qualcommax"
-
-    if [ -d "$affinity_script_dir" ]; then
-        find "$affinity_script_dir" -name "set-irq-affinity" -exec rm -f {} \;
-        find "$affinity_script_dir" -name "smp_affinity" -exec rm -f {} \;
-        install -Dm755 "$BASE_PATH/patches/smp_affinity" "$affinity_script_dir/base-files/etc/init.d/smp_affinity"
-    fi
-}
-
-
-fix_hash_value() {
-    local makefile_path="$1"
-    local old_hash="$2"
-    local new_hash="$3"
-    local package_name="$4"
-
-    if [ -f "$makefile_path" ]; then
-        sed -i "s/$old_hash/$new_hash/g" "$makefile_path"
-        echo "已修正 $package_name 的哈希值。"
-    fi
-}
-
-
-apply_hash_fixes() {
-    fix_hash_value \
-        "$BUILD_DIR/package/feeds/packages/smartdns/Makefile" \
-        "860a816bf1e69d5a8a2049483197dbebe8a3da2c9b05b2da68c85ef7dee7bdde" \
-        "582021891808442b01f551bc41d7d95c38fb00c1ec78a58ac3aaaf898fbd2b5b" \
-        "smartdns"
-
-    fix_hash_value \
-        "$BUILD_DIR/package/feeds/packages/smartdns/Makefile" \
-        "320c99a65ca67a98d11a45292aa99b8904b5ebae5b0e17b302932076bf62b1ec" \
-        "43e58467690476a77ce644f9dc246e8a481353160644203a1bd01eb09c881275" \
-        "smartdns"
-}
-
-
 update_ath11k_fw() {
     local makefile="$BUILD_DIR/package/firmware/ath11k-firmware/Makefile"
-    local new_mk="$BASE_PATH/patches/ath11k_fw.mk"
-    local url="https://raw.githubusercontent.com/VIKINGYFY/immortalwrt/55d55a696e15e7cd3c5452db1cf5d97c952f6375/package/firmware/ath11k-firmware/Makefile"
+    local new_mk
     local ipq60_target="$BUILD_DIR/target/linux/qualcommax/ipq60xx/target.mk"
     local ipq807_target="$BUILD_DIR/target/linux/qualcommax/ipq807x/target.mk"
 
+    # The recipe is SoC-specific rather than PPE-specific; use the updated owrt source for all builds.
+    local url="https://raw.githubusercontent.com/VIKINGYFY/immortalwrt/refs/heads/owrt/package/firmware/ath11k-firmware/Makefile"
+
     if [ -d "$(dirname "$makefile")" ]; then
         echo "正在更新 ath11k-firmware Makefile..."
-        if ! curl_retry -fsSL -o "$new_mk" "$url"; then
-            echo "错误：从 $url 下载 ath11k-firmware Makefile 失败" >&2
-            exit 1
-        fi
-        if [ ! -s "$new_mk" ]; then
-            echo "错误：下载的 ath11k-firmware Makefile 为空文件" >&2
-            exit 1
-        fi
-        mv -f "$new_mk" "$makefile"
+        (
+            new_mk=$(mktemp) || exit 1
+            trap 'rm -f "$new_mk"' EXIT
+            trap 'exit 1' HUP INT TERM
+            if ! curl_retry -fsSL -o "$new_mk" "$url"; then
+                echo "错误：从 $url 下载 ath11k-firmware Makefile 失败" >&2
+                exit 1
+            fi
+            if [ ! -s "$new_mk" ]; then
+                echo "错误：下载的 ath11k-firmware Makefile 为空文件" >&2
+                exit 1
+            fi
+            chmod --reference="$makefile" "$new_mk" || exit 1
+            mv -f "$new_mk" "$makefile" || exit 1
+        ) || return 1
 
         if [ -f "$ipq60_target" ]; then
             sed -i 's/ath11k-firmware-ipq6018\([^-[:alnum:]_]\|$\)/ath11k-firmware-ipq6018-ddwrt\1/g' "$ipq60_target"
@@ -178,15 +116,29 @@ update_ath11k_fw() {
     fi
 }
 
-
 change_cpuusage() {
     local luci_rpc_path="$BUILD_DIR/feeds/luci/modules/luci-base/root/usr/share/rpcd/ucode/luci"
     local qualcommax_sbin_dir="$BUILD_DIR/target/linux/qualcommax/base-files/sbin"
     local filogic_sbin_dir="$BUILD_DIR/target/linux/mediatek/filogic/base-files/sbin"
+    local cpuusage_script_command="/sbin/cpuusage"
+    local ppe_aware_build=0
+
+    if is_vikingyfy_owrt_build; then
+        cpuusage_script_command="/sbin/cpuusage --ppe-nss"
+        ppe_aware_build=1
+    fi
 
     if [ -f "$luci_rpc_path" ]; then
-        sed -i "s#const fd = popen('top -n1 | awk \\\'/^CPU/ {printf(\"%d%\", 100 - \$8)}\\\'')#const cpuUsageCommand = access('/sbin/cpuusage') ? '/sbin/cpuusage' : 'top -n1 | awk \\\'/^CPU/ {printf(\"%d%\", 100 - \$8)}\\\''#g" "$luci_rpc_path"
+        sed -i "s#const fd = popen('top -n1 | awk \\\'/^CPU/ {printf(\"%d%\", 100 - \$8)}\\\'')#const cpuUsageCommand = access('/sbin/cpuusage') ? '${cpuusage_script_command}' : 'top -n1 | awk \\\'/^CPU/ {printf(\"%d%\", 100 - \$8)}\\\''#g" "$luci_rpc_path"
         sed -i '/cpuUsageCommand/a \\t\t\tconst fd = popen(cpuUsageCommand);' "$luci_rpc_path"
+        if [ "$ppe_aware_build" = "1" ] &&
+            ! grep -Fq "const cpuUsageCommand = access('/sbin/cpuusage') ? '$cpuusage_script_command'" "$luci_rpc_path"; then
+            echo "错误：VIKINGYFY LuCI getCPUUsage 未接入 PPE/NSS cpuusage 脚本。" >&2
+            return 1
+        fi
+    elif [ "$ppe_aware_build" = "1" ]; then
+        echo "错误：VIKINGYFY 构建缺少 LuCI cpuusage RPC 源文件：$luci_rpc_path" >&2
+        return 1
     fi
 
     local old_script_path="$BUILD_DIR/package/base-files/files/sbin/cpuusage"
@@ -195,13 +147,12 @@ change_cpuusage() {
     fi
 
     if [ -d "$BUILD_DIR/target/linux/qualcommax" ]; then
-        install -Dm755 "$BASE_PATH/patches/cpuusage" "$qualcommax_sbin_dir/cpuusage"
+        install -Dm755 "$BASE_PATH/files/sbin/cpuusage" "$qualcommax_sbin_dir/cpuusage"
     fi
     if [ -d "$BUILD_DIR/target/linux/mediatek" ]; then
-        install -Dm755 "$BASE_PATH/patches/hnatusage" "$filogic_sbin_dir/cpuusage"
+        install -Dm755 "$BASE_PATH/files/sbin/hnatusage" "$filogic_sbin_dir/cpuusage"
     fi
 }
-
 
 update_nss_pbuf_performance() {
     local pbuf_path="$BUILD_DIR/package/kernel/mac80211/files/pbuf.uci"
@@ -211,23 +162,13 @@ update_nss_pbuf_performance() {
     fi
 }
 
-
 update_nss_diag() {
     local file="$BUILD_DIR/package/kernel/mac80211/files/nss_diag.sh"
     if [ -d "$(dirname "$file")" ] && [ -f "$file" ]; then
         \rm -f "$file"
-        install -Dm755 "$BASE_PATH/patches/nss_diag.sh" "$file"
+        install -Dm755 "$BASE_PATH/files/sbin/nss_diag.sh" "$file"
     fi
 }
-
-
-fix_compile_coremark() {
-    local file="$BUILD_DIR/feeds/packages/utils/coremark/Makefile"
-    if [ -d "$(dirname "$file")" ] && [ -f "$file" ]; then
-        sed -i 's/mkdir \$/mkdir -p \$/g' "$file"
-    fi
-}
-
 
 update_dnsmasq_conf() {
     local file="$BUILD_DIR/package/network/services/dnsmasq/files/dhcp.conf"
@@ -235,7 +176,6 @@ update_dnsmasq_conf() {
         sed -i '/dns_redirect/d' "$file"
     fi
 }
-
 
 add_backup_info_to_sysupgrade() {
     local conf_path="$BUILD_DIR/package/base-files/files/etc/sysupgrade.conf"
@@ -249,16 +189,45 @@ EOF
     fi
 }
 
+set_custom_task() {
+    local sh_dir="$BUILD_DIR/package/base-files/files/etc/init.d"
+    cat <<'EOF' >"$sh_dir/custom_task"
+#!/bin/sh /etc/rc.common
+START=99
 
-fix_rust_compile_error() {
-    local makefile="$BUILD_DIR/feeds/packages/lang/rust/Makefile"
-    if [ -f "$makefile" ]; then
-        # Rust CI artifacts expire. Build the matching LLVM and reuse OpenWrt's
-        # compiler cache when enabled, including on a fresh build tree in CI.
-        sed -i -E \
-            's/--set=llvm\.download-ci-llvm=(true|false)([[:blank:]]|$)/--set=llvm.download-ci-llvm=false\2/;
-             /--set=llvm\.download-ci-llvm=false/ {
-                 /--set=build\.ccache=/! s/--set=llvm\.download-ci-llvm=false/& $(if $(CONFIG_CCACHE),--set=build.ccache=true)/
-             }' "$makefile"
+boot() {
+    sed -i '/drop_caches/d' /etc/crontabs/root
+    echo "15 3 * * * sync && echo 3 > /proc/sys/vm/drop_caches" >>/etc/crontabs/root
+
+    sed -i '/wireguard_watchdog/d' /etc/crontabs/root
+
+    local wg_ifname=$(wg show | awk '/interface/ {print $2}')
+
+    if [ -n "$wg_ifname" ]; then
+        echo "*/15 * * * * /usr/bin/wireguard_watchdog" >>/etc/crontabs/root
+        uci set system.@system[0].cronloglevel='9'
+        uci commit system
+        /etc/init.d/cron restart
+    fi
+
+    crontab /etc/crontabs/root
+}
+EOF
+    chmod +x "$sh_dir/custom_task"
+}
+
+fix_openssl_ktls() {
+    local config_in="$BUILD_DIR/package/libs/openssl/Config.in"
+    if [ -f "$config_in" ] && grep -qE '^[[:space:]]*select PACKAGE_kmod-tls[[:space:]]*$' "$config_in"; then
+        echo "正在更新 OpenSSL kTLS 配置..."
+        sed -i 's/^\([[:space:]]*\)select PACKAGE_kmod-tls[[:space:]]*$/\1depends on PACKAGE_kmod-tls\n\1default y if PACKAGE_kmod-tls/' "$config_in"
+    fi
+}
+
+fix_opkg_check() {
+    local patch_file="$BASE_PATH/patches/001-fix-provides-version-parsing.patch"
+    local opkg_dir="$BUILD_DIR/package/system/opkg"
+    if [ -f "$patch_file" ]; then
+        install -Dm644 "$patch_file" "$opkg_dir/patches/001-fix-provides-version-parsing.patch"
     fi
 }

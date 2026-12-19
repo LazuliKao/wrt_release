@@ -34,6 +34,32 @@ clean_up() {
     echo "1" >"tmp/.build"
 }
 
+validate_build_repo() {
+    local build_root
+    local repo_root
+    local source_url
+    local expected_url
+    local orchestrator_root
+    build_root=$(cd "$BUILD_DIR" && pwd -P) || return 1
+    repo_root=$(git -C "$build_root" rev-parse --show-toplevel) || return 1
+    repo_root=$(cd "$repo_root" && pwd -P) || return 1
+    orchestrator_root=$(cd "$BASE_PATH/.." && pwd -P) || return 1
+    if [[ "$repo_root" != "$build_root" ||
+          "$orchestrator_root/" == "$build_root/"* ]]; then
+        echo "错误：构建目录不是独立的源码仓库：$BUILD_DIR" >&2
+        return 1
+    fi
+    source_url=$(git -C "$build_root" remote get-url origin) || return 1
+    expected_url="${REPO_URL%/}"
+    expected_url="${expected_url%.git}"
+    source_url="${source_url%/}"
+    source_url="${source_url%.git}"
+    if [[ "$source_url" != "$expected_url" ]]; then
+        echo "错误：构建仓库来源不匹配：实际 $source_url，预期 $expected_url" >&2
+        return 1
+    fi
+}
+
 
 fetch_branch_ref() {
     # 多个 target 共用 BUILD_DIR 时，仓库可能停在别的分支，只取目标分支引用即可。
@@ -49,7 +75,9 @@ fetch_branch_ref() {
     fi
 }
 
-reset_feeds_conf() {
+reset_feeds_conf() (
+    validate_build_repo || return 1
+    cd "$BUILD_DIR" || return 1
     # 所有源码修正都基于远端分支或指定提交的干净状态。
     # 只 fetch 目标分支再 reset：共用目录里当前分支的上游常是别的 target 分支，
     # 追加 git pull 既会拉错内容，也会触发整仓历史传输而中断。
@@ -64,6 +92,6 @@ reset_feeds_conf() {
     fi
     git_retry clean -f -d
     if [[ $COMMIT_HASH != "none" ]]; then
-        git_retry checkout "$COMMIT_HASH"
+        git_retry -C "$BUILD_DIR" checkout "$COMMIT_HASH"
     fi
-}
+)

@@ -17,9 +17,13 @@ COMMIT_HASH=$4
 TARGET_NAME=$5
 TARGET_INI=$6
 
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+BASE_PATH=${BASE_PATH:-$SCRIPT_DIR}
+source "$SCRIPT_DIR/modules/lib/common.sh"
+
 # 转换为绝对路径，避免后续 cd 后路径失效。
 if [[ "$BUILD_DIR" != /* ]]; then
-    BUILD_DIR="$(pwd)/$BUILD_DIR"
+    BUILD_DIR="$(get_repo_root)/$BUILD_DIR"
 fi
 
 FEEDS_CONF="feeds.conf.default"
@@ -33,11 +37,10 @@ if [[ -n "$TARGET_INI" && -f "$TARGET_INI" ]]; then
 fi
 LAN_ADDR="192.168.1.1"
 
-SCRIPT_DIR=$(cd $(dirname $0) && pwd)
-BASE_PATH=${BASE_PATH:-$SCRIPT_DIR}
 
 # 按静态职责加载模块，执行顺序仍由本脚本统一控制。
-source "$SCRIPT_DIR/modules/network.sh"
+source "$SCRIPT_DIR/modules/lib/network.sh"
+source "$SCRIPT_DIR/modules/lib/feed_sync.sh"
 source "$SCRIPT_DIR/modules/repo.sh"
 source "$SCRIPT_DIR/modules/feeds.sh"
 source "$SCRIPT_DIR/modules/custom_feed.sh"
@@ -45,10 +48,12 @@ source "$SCRIPT_DIR/modules/passwall_fixes.sh"
 source "$SCRIPT_DIR/modules/verify.sh"
 source "$SCRIPT_DIR/modules/docker.sh"
 source "$SCRIPT_DIR/recipe.sh"
-source "$SCRIPT_DIR/modules/cups.sh"
-source "$SCRIPT_DIR/modules/feed_source_fixes.sh"
+source "$SCRIPT_DIR/modules/source_sync.sh"
 source "$SCRIPT_DIR/modules/package_source_updates.sh"
+source "$SCRIPT_DIR/modules/feed_fixes.sh"
 source "$SCRIPT_DIR/modules/target_fixes.sh"
+source "$SCRIPT_DIR/modules/netfilter_fixes.sh"
+source "$SCRIPT_DIR/modules/default_settings.sh"
 source "$SCRIPT_DIR/modules/luci_fixes.sh"
 source "$SCRIPT_DIR/modules/service_fixes.sh"
 
@@ -71,6 +76,8 @@ stage_repo_checkout() {
     # 从干净的上游源码树开始，保证后续修正基线一致。
     run_recipe_phase_if_enabled pre_clone
     clone_repo
+    validate_build_repo
+    cd "$BUILD_DIR"
     clean_up
     reset_feeds_conf
     run_recipe_phase_if_enabled post_clone
@@ -105,11 +112,8 @@ stage_pre_install_source_fixes() {
 
     update_default_lan_addr
     remove_something_nss_kmod
-    update_affinity_script
     update_ath11k_fw
-    # fix_mkpkg_format_invalid
     change_cpuusage
-    update_tcping
     add_ax6600_led
     set_custom_task
     apply_passwall_fixes
@@ -130,6 +134,7 @@ stage_pre_install_source_fixes() {
     fix_rust_compile_error
     update_smartdns
     update_mwan3_fw4
+    update_pbr
     update_diskman
     update_dockerman
     set_nginx_default_config
@@ -137,8 +142,11 @@ stage_pre_install_source_fixes() {
     update_nginx_ubus_module
     check_default_settings
     fix_easytier_mk
+    install_opkg_distfeeds
     remove_attendedsysupgrade
     fix_kconfig_recursive_dependency
+    fix_nf_conntrack_bridge_package_split
+    fix_cups_libcups_avahi_depends
 }
 
 stage_feeds_install() {
@@ -151,9 +159,7 @@ stage_post_install_package_fixes() {
     # 这里处理已安装到 package/feeds/* 的包和最终一致性检查。
     verify_custom_feed_installed_paths
     docker_stack_sync_nftables_compat "$BUILD_DIR" "0"
-    fix_cups_libcups_avahi_depends
     fix_easytier_lua
-    update_adguardhome
     update_script_priority
     update_geoip
     fix_openssl_ktls
@@ -161,12 +167,11 @@ stage_post_install_package_fixes() {
     fix_netfilter_kmod_clash
     fix_quectel_cm
     install_pbr_cmcc
-    fix_pbr_ip_forward
-    # apply_hash_fixes
 }
 
 main() {
     init_recipes
+    validate_runtime_files
     stage_repo_checkout
     stage_upstream_feeds_update
     stage_feed_source_cleanup
