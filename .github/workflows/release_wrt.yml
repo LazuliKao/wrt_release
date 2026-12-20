@@ -48,6 +48,11 @@ on:
         required: false
         description: Ophub board, platform, or underscore-separated boards
         default: bdy-g98
+      checkout_ref:
+        type: string
+        required: false
+        description: Optional Git branch, tag, or commit to build
+        default: ""
   workflow_call:
     inputs:
       model:
@@ -69,6 +74,11 @@ on:
         required: false
         description: Ophub board, platform, or underscore-separated boards
         default: bdy-g98
+      checkout_ref:
+        type: string
+        required: false
+        description: Optional Git branch, tag, or commit to build
+        default: ""
 
 env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -118,10 +128,25 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
+
+      - name: Detect private source token availability
+        id: private-token-available
+        env:
+          APP_ID: ${{ secrets.PRIVATE_SOURCE_APP_ID }}
+          APP_KEY: ${{ secrets.PRIVATE_SOURCE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -n "$APP_ID" ] && [ -n "$APP_KEY" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Private source credentials not configured; skipping private Git authentication."
+          fi
 
       - name: Create private source token
         id: private-source-token
-        if: ${{ inputs.model == 'lk_h3c_hm2004_du' }}
+        if: ${{ inputs.model == 'lk_h3c_hm2004_du' && steps.private-token-available.outputs.available == 'true' }}
         uses: actions/create-github-app-token@v1
         with:
           app-id: ${{ secrets.PRIVATE_SOURCE_APP_ID }}
@@ -133,7 +158,7 @@ jobs:
             luci-app-fttr
 
       - name: Prepare private Git authentication
-        if: ${{ inputs.model == 'lk_h3c_hm2004_du' }}
+        if: ${{ inputs.model == 'lk_h3c_hm2004_du' && steps.private-token-available.outputs.available == 'true' }}
         run: |
           install -m 700 wrt_core/git_askpass.sh "$RUNNER_TEMP/git-askpass"
           echo "GIT_ASKPASS=$RUNNER_TEMP/git-askpass" >> "$GITHUB_ENV"
@@ -391,8 +416,27 @@ jobs:
             done
           fi
 
-  rclone-upload:
+  rclone-check:
     needs: build
+    runs-on: ubuntu-24.04
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - name: Detect rclone configuration
+        id: check
+        env:
+          RCLONE_CONFIG: ${{ secrets.RCLONE_CONFIG }}
+        run: |
+          if [ -n "$RCLONE_CONFIG" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "RCLONE_CONFIG not configured; skipping OneDrive upload."
+          fi
+
+  rclone-upload:
+    needs: [build, rclone-check]
+    if: ${{ needs.rclone-check.outputs.configured == 'true' }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
