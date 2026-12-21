@@ -18,15 +18,15 @@
         "sparseRoot": null
       },
       "vmlinux-btf": {
-        "gitUrl": "https://github.com/QiuSimons/vmlinux-btf.git",
-        "commit": "5c71dac6d65044cfae64233a4125bed66793059c",
+        "gitUrl": "https://github.com/kenzok8/vmlinux-btf.git",
+        "commit": "190ce0fca401660cd99db1ae3e4a936c04e8aa6f",
         "sparseRoot": null
       }
     },
     "importPackages": [
       {"source": "openwrt-honk", "path": "honk"},
       {"source": "openwrt-honk", "path": "luci-app-honk"},
-      {"source": "vmlinux-btf", "path": ".", "packageName": "vmlinux-btf"}
+      {"source": "vmlinux-btf", "path": "vmlinux-btf", "packageName": "vmlinux-btf"}
     ],
     "removePackageDirs": [
       "feeds/packages/net/honk",

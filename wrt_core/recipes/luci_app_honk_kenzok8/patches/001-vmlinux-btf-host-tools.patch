@@ -1,26 +1,14 @@
 --- a/Makefile
 +++ b/Makefile
-@@ -27,2 +27,9 @@
-   without modifying the main kernel build directory.
- endef
-+define Package/vmlinux-btf/config
-+  config VMLINUX_BTF_BUILD_DWARVES
-+    bool
-+    default y if PACKAGE_vmlinux-btf
-+    select DWARVES
-+endef
-+
-@@ -93,2 +100,3 @@
--	$(MAKE) -C $(PKG_BUILD_DIR)/shadow-kernel \
--		$(KERNEL_MAKE_FLAGS) \
-+	$(MAKE) -C $(PKG_BUILD_DIR)/shadow-kernel \
-+		$(KERNEL_MAKE_FLAGS) \
+@@ -139,2 +139,3 @@
+-		$(BTF_KERNEL_MAKE_FLAGS) \
+-		KBUILD_HOSTLDFLAGS="$(KBUILD_HOSTLDFLAGS) -lz" \
++		$(BTF_KERNEL_MAKE_FLAGS) \
 +		HOSTPKG_CONFIG="false" \
-@@ -98,3 +106,4 @@
--	$(MAKE) -C $(PKG_BUILD_DIR)/shadow-kernel \
--		$(KERNEL_MAKE_FLAGS) \
++		KBUILD_HOSTLDFLAGS="$(KBUILD_HOSTLDFLAGS) -lz" \
+@@ -145,2 +146,3 @@
 -		$(PKG_JOBS) \
-+	$(MAKE) -C $(PKG_BUILD_DIR)/shadow-kernel \
-+		$(KERNEL_MAKE_FLAGS) \
+-		KBUILD_HOSTLDFLAGS="-L$(STAGING_DIR_HOST)/lib -lz" \
 +		$(PKG_JOBS) \
 +		HOSTPKG_CONFIG="false" \
++		KBUILD_HOSTLDFLAGS="-L$(STAGING_DIR_HOST)/lib -lz" \
