@@ -16,11 +16,17 @@
         "gitUrl": "https://github.com/kenzok8/openwrt-honk.git",
         "branch": "main",
         "sparseRoot": null
+      },
+      "vmlinux-btf": {
+        "gitUrl": "https://github.com/QiuSimons/vmlinux-btf.git",
+        "commit": "5c71dac6d65044cfae64233a4125bed66793059c",
+        "sparseRoot": null
       }
     },
     "importPackages": [
       {"source": "openwrt-honk", "path": "honk"},
-      {"source": "openwrt-honk", "path": "luci-app-honk"}
+      {"source": "openwrt-honk", "path": "luci-app-honk"},
+      {"source": "vmlinux-btf", "path": ".", "packageName": "vmlinux-btf"}
     ],
     "removePackageDirs": [
       "feeds/packages/net/honk",
@@ -28,7 +34,17 @@
       "package/feeds/packages/honk",
       "package/feeds/luci/luci-app-honk"
     ],
-    "patches": [],
+    "patches": [
+      {
+        "source": "patches/001-vmlinux-btf-host-tools.patch",
+        "target": "custom_feed/vmlinux-btf",
+        "strip": 1,
+        "forward": true,
+        "backup": false,
+        "rejectFile": false,
+        "fuzz": 0
+      }
+    ],
     "files": [],
     "configs": ["configs/luci_app_honk_kenzok8.config"],
     "script": null

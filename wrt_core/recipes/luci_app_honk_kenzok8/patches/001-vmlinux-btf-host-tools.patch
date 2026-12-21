@@ -1,0 +1,26 @@
+--- a/Makefile
++++ b/Makefile
+@@ -27,2 +27,9 @@
+   without modifying the main kernel build directory.
+ endef
++define Package/vmlinux-btf/config
++  config VMLINUX_BTF_BUILD_DWARVES
++    bool
++    default y if PACKAGE_vmlinux-btf
++    select DWARVES
++endef
++
+@@ -93,2 +100,3 @@
+-	$(MAKE) -C $(PKG_BUILD_DIR)/shadow-kernel \
+-		$(KERNEL_MAKE_FLAGS) \
++	$(MAKE) -C $(PKG_BUILD_DIR)/shadow-kernel \
++		$(KERNEL_MAKE_FLAGS) \
++		HOSTPKG_CONFIG="false" \
+@@ -98,3 +106,4 @@
+-	$(MAKE) -C $(PKG_BUILD_DIR)/shadow-kernel \
+-		$(KERNEL_MAKE_FLAGS) \
+-		$(PKG_JOBS) \
++	$(MAKE) -C $(PKG_BUILD_DIR)/shadow-kernel \
++		$(KERNEL_MAKE_FLAGS) \
++		$(PKG_JOBS) \
++		HOSTPKG_CONFIG="false" \
