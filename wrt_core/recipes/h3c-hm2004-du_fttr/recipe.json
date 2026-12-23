@@ -25,6 +25,11 @@
     "addFeeds": [],
     "removeFeeds": [],
     "importPackagesRegistry": {
+      "lede-package": {
+        "gitUrl": "https://github.com/coolsnowwolf/packages",
+        "branch": "master",
+        "depth": 1
+      },
       "openwrt-fttr": {
         "gitUrl": "https://github.com/LazuliKao/openwrt-fttr.git",
         "branch": "main",
@@ -48,8 +53,8 @@
         "packageName": "h3c-fmcs"
       },
       {
-        "source": "openwrt-fttr",
-        "path": "h3c-fmcs-firmware",
+        "source": "lede-package",
+        "path": "pon/h3c-fmcs-firmware",
         "packageName": "h3c-fmcs-firmware"
       },
       {
