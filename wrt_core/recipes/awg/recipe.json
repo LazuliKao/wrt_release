@@ -1,7 +1,7 @@
 {
   "$schema": "../recipe.schema.json",
   "name": "awg",
-  "description": "导入 AmneziaWG OpenWrt 包并启用基础构建配置",
+  "description": "替换官方 feeds 中的 AmneziaWG 包并启用基础构建配置",
   "enabled": false,
   "phase": "pre_defconfig",
   "depends": [],
@@ -41,7 +41,12 @@
         "path": "luci-proto-amneziawg"
       }
     ],
-    "removePackageDirs": [],
+    "removePackageDirs": [
+      "feeds/packages/net/amneziawg",
+      "feeds/packages/net/amneziawg-tools",
+      "package/feeds/packages/amneziawg",
+      "package/feeds/packages/amneziawg-tools"
+    ],
     "patches": [],
     "files": [],
     "configs": [
