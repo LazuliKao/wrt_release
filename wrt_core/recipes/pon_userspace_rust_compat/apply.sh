@@ -18,5 +18,10 @@ if [[ -f "$BUILD_DIR/include/rust-package.mk" ]]; then
             -e 's@^include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk$@include $(INCLUDE_DIR)/rust-package.mk@' \
             -e 's/$(RUST_ARCH_DEPENDS)/$(RUST_PKG_DEPENDS)/g' \
             "$makefile"
+        # This feed copies its local Cargo source without a vendor tarball.
+        # The main-tree Rust include otherwise forces Cargo offline.
+        if [[ "$pkg" == airoha-pon-daemons ]] && ! grep -q '^CARGO_PKG_ARGS[[:space:]]*[:?+]*=' "$makefile"; then
+            printf '\nCARGO_PKG_ARGS = --locked\n' >> "$makefile"
+        fi
     done
 fi
