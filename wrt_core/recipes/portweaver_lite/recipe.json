@@ -26,24 +26,24 @@
     "importPackagesRegistry": {
       "openwrt-portweaver": {
         "gitUrl": "https://github.com/LazuliKao/openwrt-portweaver.git",
-        "branch": "main",
+        "branch": "package",
         "sparseRoot": null
       }
     },
     "importPackages": [
       {
         "source": "openwrt-portweaver",
-        "path": "package/portweaver",
+        "path": "portweaver",
         "packageName": "portweaver"
       },
       {
         "source": "openwrt-portweaver",
-        "path": "package/portweaver-lite",
+        "path": "portweaver-lite",
         "packageName": "portweaver-lite"
       },
       {
         "source": "openwrt-portweaver",
-        "path": "package/luci-app-portweaver",
+        "path": "luci-app-portweaver",
         "packageName": "luci-app-portweaver"
       }
     ],
