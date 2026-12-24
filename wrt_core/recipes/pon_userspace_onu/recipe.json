@@ -5,7 +5,8 @@
   "enabled": false,
   "phase": "pre_defconfig",
   "depends": [
-    "pon_userspace_onu_feed"
+    "pon_userspace_onu_feed",
+    "pon_userspace_rust_compat"
   ],
   "conflicts": [],
   "tags": [

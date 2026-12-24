@@ -1,0 +1,16 @@
+{
+  "$schema": "../recipe.schema.json",
+  "name": "pon_userspace_rust_compat",
+  "description": "适配 PON 用户态包的主树 Rust 工具链布局",
+  "enabled": false,
+  "phase": "post_feeds_update",
+  "depends": ["pon_userspace_onu_feed"],
+  "conflicts": [],
+  "tags": ["pon", "rust"],
+  "when": {"targets": [], "repo": [], "branch": [], "tags": []},
+  "actions": {
+    "addFeeds": [], "removeFeeds": [], "importPackages": [],
+    "removePackageDirs": [], "patches": [], "files": [], "configs": [],
+    "script": "apply.sh"
+  }
+}
