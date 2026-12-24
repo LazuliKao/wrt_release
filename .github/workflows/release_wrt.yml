@@ -36,6 +36,9 @@ on:
           - supergateway_s20m_immwrt
           - nokia_040g_immwrt
           - zte_zx27913x_zwrt
+          - zte_zx279131_wen
+          - zte_zx279132_wen
+          - zte_zx279133_wen
       add_fragments:
         required: false
         description: Add config fragments, comma separated
