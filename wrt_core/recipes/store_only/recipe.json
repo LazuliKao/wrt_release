@@ -1,0 +1,43 @@
+{
+  "$schema": "../recipe.schema.json",
+  "name": "store_only",
+  "description": "仅保留最精简的 luci-app-store 应用商店，移除 iStoreX 首页及 QuickStart 及其额外依赖以最小化占用",
+  "enabled": false,
+  "phase": "pre_defconfig",
+  "priority": 100,
+  "depends": [],
+  "conflicts": [
+    "disable_istorex",
+    "enable_istorex"
+  ],
+  "tags": [
+    "store",
+    "istorex",
+    "minimal"
+  ],
+  "when": {
+    "targets": [],
+    "repo": [],
+    "branch": [],
+    "tags": []
+  },
+  "actions": {
+    "addFeeds": [],
+    "removeFeeds": [],
+    "importPackages": [],
+    "removePackageDirs": [
+      "custom_feed/luci-app-istorex",
+      "custom_feed/luci-app-quickstart",
+      "custom_feed/quickstart",
+      "package/feeds/custom_feed/luci-app-istorex",
+      "package/feeds/custom_feed/luci-app-quickstart",
+      "package/feeds/custom_feed/quickstart"
+    ],
+    "patches": [],
+    "files": [],
+    "configs": [
+      "configs/store_only.config"
+    ],
+    "script": null
+  }
+}

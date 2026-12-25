@@ -7,7 +7,8 @@
   "priority": 100,
   "depends": [],
   "conflicts": [
-    "enable_istorex"
+    "enable_istorex",
+    "store_only"
   ],
   "tags": [
     "disable",
