@@ -1,0 +1,44 @@
+{
+  "$schema": "../recipe.schema.json",
+  "name": "zmesh",
+  "description": "导入 ZMesh 控制端和 LuCI 管理界面",
+  "enabled": false,
+  "phase": "pre_defconfig",
+  "depends": [],
+  "conflicts": [],
+  "tags": ["network", "mesh", "luci"],
+  "when": {
+    "targets": [],
+    "repo": [],
+    "branch": [],
+    "tags": []
+  },
+  "actions": {
+    "addFeeds": [],
+    "removeFeeds": [],
+    "importPackagesRegistry": {
+      "zmesh": {
+        "gitUrl": "https://github.com/fxfall/zmesh.git",
+        "commit": "f045a36e915295ddb4440360928a5468b2c3ca5a"
+      }
+    },
+    "importPackages": [
+      {
+        "source": "zmesh",
+        "path": "zmesh",
+        "packageName": "zmesh",
+        "script": "prepare.sh"
+      },
+      {
+        "source": "zmesh",
+        "path": "luci-app-zmesh",
+        "packageName": "luci-app-zmesh"
+      }
+    ],
+    "removePackageDirs": [],
+    "patches": [],
+    "files": [],
+    "configs": ["configs/zmesh.config"],
+    "script": null
+  }
+}

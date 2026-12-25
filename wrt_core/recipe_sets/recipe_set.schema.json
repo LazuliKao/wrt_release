@@ -121,6 +121,7 @@
           "wan_bonding",
           "wifi_ap_drivers",
           "zapret2",
+          "zmesh",
           "zram"
         ]
       },
@@ -228,6 +229,7 @@
           "wan_bonding",
           "wifi_ap_drivers",
           "zapret2",
+          "zmesh",
           "zram"
         ]
       },
