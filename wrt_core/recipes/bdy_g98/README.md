@@ -4,6 +4,27 @@ This target compiles Linux 6.12, the G98 DTB and Motorcomm YT921x support in
 one OpenWrt build. Kernel options are merged into the armsr/armv8 kernel
 configuration, rather than adding kernel symbols to OpenWrt's `.config`.
 
+The mainline 6.12 CPUFreq path uses `cpufreq-dt-platdev` to register
+`cpufreq-dt` when CPU0 references an OPP v2 table. The kernel fragment enables
+both drivers, schedutil, the Rockchip OTP provider and the board regulator
+drivers. Mainline 6.12 has no `ARM_ROCKCHIP_CPUFREQ` option; enabling the OTP
+provider alone does not add vendor CPU binning or voltage selection. The default
+governor remains performance.
+
+After boot, check CPUFreq policies, available governors and boot diagnostics:
+
+```sh
+ls /sys/devices/system/cpu/cpufreq/
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_frequencies
+cat /sys/devices/system/cpu/cpu4/cpufreq/scaling_available_frequencies
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors
+dmesg | grep -iE 'cpufreq|opp|regulator|rk806|spi|dma'
+```
+
+If policies are absent, inspect the running kernel config and CPU nodes' OPP
+references, as well as deferred regulator/SPI/DMA probes. OPP table nodes alone
+do not establish that the CPU nodes reference them or that supplies probed.
+
 The G98 DTS and RK806 regulator include are pinned to LEDE commit
 `c2d18bda9688e571fe2d5124a86c04ab57f33977`. `prepare_dts.py` removes downstream
 display nodes incompatible with 6.12 (this is a headless NAS target), removes
