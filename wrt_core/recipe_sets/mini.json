@@ -33,7 +33,8 @@
     "vm_images",
     "portweaver_lite",
     "openssh_sftp_server",
-    "luci_app_honk_kenzok8"
+    "luci_app_honk_kenzok8",
+    "xxmesh"
   ],
   "disable_recipes": [
     "default_theme_argon"
