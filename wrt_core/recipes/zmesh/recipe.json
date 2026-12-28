@@ -1,7 +1,7 @@
 {
   "$schema": "../recipe.schema.json",
   "name": "zmesh",
-  "description": "导入 ZMesh 控制端和 LuCI 管理界面",
+  "description": "导入 ZMesh 控制端、zmesh-agent 受控端和 LuCI 管理界面",
   "enabled": false,
   "phase": "pre_defconfig",
   "depends": [],
@@ -19,7 +19,11 @@
     "importPackagesRegistry": {
       "zmesh": {
         "gitUrl": "https://github.com/fxfall/zmesh.git",
-        "commit": "f045a36e915295ddb4440360928a5468b2c3ca5a"
+        "branch": "main"
+      },
+      "zmesh-agent": {
+        "gitUrl": "https://github.com/fxfall/zmesh-agent.git",
+        "branch": "main"
       }
     },
     "importPackages": [
@@ -33,6 +37,11 @@
         "source": "zmesh",
         "path": "luci-app-zmesh",
         "packageName": "luci-app-zmesh"
+      },
+      {
+        "source": "zmesh-agent",
+        "path": "zmesh-agent",
+        "packageName": "zmesh-agent"
       }
     ],
     "removePackageDirs": [],

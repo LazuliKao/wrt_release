@@ -1,0 +1,53 @@
+{
+  "$schema": "../recipe.schema.json",
+  "name": "xxmesh",
+  "description": "导入 XxMesh 控制端、zmesh-agent 受控端与 LuCI 管理界面",
+  "enabled": false,
+  "phase": "pre_defconfig",
+  "depends": [],
+  "conflicts": ["zmesh"],
+  "tags": ["network", "mesh", "luci"],
+  "when": {
+    "targets": [],
+    "repo": [],
+    "branch": [],
+    "tags": []
+  },
+  "actions": {
+    "addFeeds": [],
+    "removeFeeds": [],
+    "importPackagesRegistry": {
+      "xxmesh": {
+        "gitUrl": "https://github.com/xxxpush/xxmesh.git",
+        "branch": "main"
+      },
+      "xxmesh-agent": {
+        "gitUrl": "https://github.com/xxxpush/xxmesh-agent.git",
+        "branch": "main"
+      }
+    },
+    "importPackages": [
+      {
+        "source": "xxmesh",
+        "path": "zmesh",
+        "packageName": "zmesh",
+        "script": "prepare.sh"
+      },
+      {
+        "source": "xxmesh",
+        "path": "luci-app-zmesh",
+        "packageName": "luci-app-zmesh"
+      },
+      {
+        "source": "xxmesh-agent",
+        "path": "zmesh-agent",
+        "packageName": "zmesh-agent"
+      }
+    ],
+    "removePackageDirs": [],
+    "patches": [],
+    "files": [],
+    "configs": ["configs/xxmesh.config"],
+    "script": null
+  }
+}

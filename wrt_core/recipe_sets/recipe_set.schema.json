@@ -120,6 +120,7 @@
           "vm_images",
           "wan_bonding",
           "wifi_ap_drivers",
+          "xxmesh",
           "zapret2",
           "zmesh",
           "zram"
@@ -228,6 +229,7 @@
           "vm_images",
           "wan_bonding",
           "wifi_ap_drivers",
+          "xxmesh",
           "zapret2",
           "zmesh",
           "zram"

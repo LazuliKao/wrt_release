@@ -1,8 +1,8 @@
 # ZMesh
 
-导入 [ZMesh](https://github.com/fxfall/zmesh) 控制端和 LuCI，固定上游提交
-`f045a36e915295ddb4440360928a5468b2c3ca5a`。更新时应同时更新两个包并重新验证。
-默认编入全部协议；受控节点的 `zmesh-agent` 属于另一个项目，不包含在此 recipe 中。
+导入 [ZMesh](https://github.com/fxfall/zmesh) 控制端和 LuCI，同时导入
+[zmesh-agent](https://github.com/fxfall/zmesh-agent) 受控端，均跟踪上游 `main` 分支。
+默认编入全部协议，同时编入受控端 `zmesh-agent`。
 
 在目标配置的 `ADD_RECIPES` 中加入 `zmesh`，或使用 `recipe_config` 启用。
 首次安装的 ZMesh 配置默认关闭；从旧 `zte_mesh` 迁移配置时不继承其启用状态，
