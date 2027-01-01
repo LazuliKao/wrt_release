@@ -57,6 +57,8 @@ on:
           - zte_zx279131_wen
           - zte_zx279132_wen
           - zte_zx279133_wen
+          - zte_zx279133_wen_fttr
+          - zte_zx279133_zwrt_fttr
       ophub_boards:
         description: 'Ophub board, platform, or underscore-separated boards'
         required: false
