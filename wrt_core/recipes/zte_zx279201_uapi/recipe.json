@@ -1,0 +1,66 @@
+{
+  "$schema": "../recipe.schema.json",
+  "name": "zte_zx279201_uapi",
+  "description": "导入 ZTE ZX279201 UAPI 内核模块、openwrt-fttr（UAPI 后端）及 LuCI 管理界面",
+  "enabled": false,
+  "priority": 0,
+  "phase": "pre_defconfig",
+  "depends": [],
+  "conflicts": [
+    "zte_zx279201_zwrt"
+  ],
+  "tags": [
+    "zte",
+    "zx279133",
+    "zx279201",
+    "fttr"
+  ],
+  "when": {
+    "targets": [
+      "zte_zx279133_wen_fttr"
+    ],
+    "repo": [],
+    "branch": [],
+    "tags": []
+  },
+  "actions": {
+    "addFeeds": [],
+    "removeFeeds": [],
+    "importPackagesRegistry": {
+      "openwrt-fttr": {
+        "gitUrl": "https://github.com/LazuliKao/openwrt-fttr.git",
+        "branch": "feat/zx279201",
+        "depth": 1
+      },
+      "luci-app-fttr": {
+        "gitUrl": "https://github.com/LazuliKao/luci-app-fttr.git",
+        "branch": "package",
+        "depth": 1
+      }
+    },
+    "importPackages": [
+      {
+        "source": "openwrt-fttr",
+        "path": "zte-zx279201",
+        "packageName": "zte-zx279201"
+      },
+      {
+        "source": "openwrt-fttr",
+        "path": "fttr",
+        "packageName": "openwrt-fttr"
+      },
+      {
+        "source": "luci-app-fttr",
+        "path": ".",
+        "packageName": "luci-app-fttr"
+      }
+    ],
+    "removePackageDirs": [],
+    "patches": [],
+    "files": [],
+    "configs": [
+      "configs/zte_zx279201_uapi.config"
+    ],
+    "script": null
+  }
+}
